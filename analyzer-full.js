@@ -643,10 +643,9 @@ class FivelidzAnalyzerFull {
                 mobileMsg.classList.add('hidden');
             }
             
-            // Calculate and display face confidence
-            const confidence = 0.95; // MediaPipe doesn't provide direct confidence
-            document.getElementById('face-confidence').textContent = Math.round(confidence * 100) + '%';
-            document.getElementById('face-conf-bar').style.width = (confidence * 100) + '%';
+            // MediaPipe's browser API returns landmarks without a detection score, so none is shown
+            document.getElementById('face-confidence').textContent = '—';
+            document.getElementById('face-conf-bar').style.width = '0%';
             
             // Smooth landmarks for stable tracking
             const smoothedLandmarks = this.smoothLandmarks(landmarks);
