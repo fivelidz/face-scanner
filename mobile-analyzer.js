@@ -296,7 +296,8 @@ class MobileBiomarkerAnalyzer {
             this.lastFaceTime = Date.now();
             document.getElementById('no-face-msg').classList.remove('show');
             document.getElementById('face-status').textContent = 'Detected';
-            document.getElementById('face-confidence').textContent = '95%';
+            // MediaPipe's browser API returns landmarks without a detection score
+            document.getElementById('face-confidence').textContent = '—';
             document.getElementById('landmark-count').textContent = landmarks.length;
             document.getElementById('tracking-status').textContent = 'Active';
             
@@ -788,9 +789,9 @@ class MobileBiomarkerAnalyzer {
             .withFaceExpressions();
         
         if (detections) {
-            // Age
+            // Age: a point estimate; the library gives no probability with it
             const age = Math.round(detections.age);
-            document.getElementById('age-value').textContent = `${age} ± 3`;
+            document.getElementById('age-value').textContent = `${age}`;
             
             // Gender
             const gender = detections.gender;

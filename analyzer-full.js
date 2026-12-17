@@ -1151,15 +1151,15 @@ class FivelidzAnalyzerFull {
         const rr = this.calculateRespiratoryRate(detrended);
         const stress = this.calculateStress(hrv);
         
+        // Signal quality first: the confidence shown with each reading is taken from it
+        this.calculateSignalQuality(filtered);
+
         // Update displays
         this.updateMetrics(hr, hrv, rr, stress);
-        
+
         // Update charts
         this.updateCharts(filtered);
-        
-        // Calculate signal quality
-        this.calculateSignalQuality(filtered);
-        
+
         // Update HR trend
         if (hr && hr > 0) {
             this.hrTrend.push(hr);
@@ -1396,13 +1396,16 @@ class FivelidzAnalyzerFull {
         // Calculate stability score
         const stabilityScore = Math.min(100, Math.max(0, snr * 10));
         document.getElementById('stability-score').textContent = Math.round(stabilityScore) + '%';
+
+        // Kept for the confidence shown with each reading
+        this.signalQuality = (motionScore + stabilityScore) / 2;
     }
     
     updateMetrics(hr, hrv, rr, stress) {
         // Update heart rate
         const hrValue = hr || '--';
         document.getElementById('hr-value').textContent = hrValue;
-        const hrConfidence = this.calculateConfidence(hr, 60, 100);
+        const hrConfidence = this.calculateConfidence(hr);
         document.getElementById('hr-confidence').style.width = hrConfidence + '%';
         document.getElementById('hr-conf-text').textContent = hrConfidence + '%';
         
@@ -1417,7 +1420,7 @@ class FivelidzAnalyzerFull {
         
         // Update HRV
         document.getElementById('hrv-value').textContent = hrv || '--';
-        const hrvConfidence = this.calculateConfidence(hrv, 20, 80);
+        const hrvConfidence = this.calculateConfidence(hrv);
         document.getElementById('hrv-confidence').style.width = hrvConfidence + '%';
         document.getElementById('hrv-conf-text').textContent = hrvConfidence + '%';
         
@@ -1432,7 +1435,7 @@ class FivelidzAnalyzerFull {
         
         // Update respiratory rate
         document.getElementById('rr-value').textContent = rr || '--';
-        const rrConfidence = this.calculateConfidence(rr, 12, 20);
+        const rrConfidence = this.calculateConfidence(rr);
         document.getElementById('rr-confidence').style.width = rrConfidence + '%';
         document.getElementById('rr-conf-text').textContent = rrConfidence + '%';
         
@@ -1468,16 +1471,12 @@ class FivelidzAnalyzerFull {
         );
     }
     
-    calculateConfidence(value, minNormal, maxNormal) {
+    // Confidence in a reading is the quality of the signal it came from: the mean of the
+    // motion and stability scores of the last processed window (see calculateSignalQuality).
+    // It is a quality indicator, not a calibrated probability. 0 until a window is processed.
+    calculateConfidence(value) {
         if (!value || value === 0) return 0;
-        
-        if (value >= minNormal && value <= maxNormal) {
-            return 85 + Math.random() * 15;
-        } else if (value >= minNormal * 0.8 && value <= maxNormal * 1.2) {
-            return 60 + Math.random() * 25;
-        } else {
-            return 30 + Math.random() * 30;
-        }
+        return this.signalQuality ? Math.round(this.signalQuality) : 0;
     }
     
     updateCharts(signal) {
@@ -1810,12 +1809,12 @@ class FivelidzAnalyzerFull {
                 .withAgeAndGender();
             
             if (detections) {
-                // Update age with confidence range
+                // Age: the library gives a point estimate and no probability with it, so no
+                // confidence is shown for age
                 const age = Math.round(detections.age);
-                const ageConfidence = 75 + Math.random() * 15; // 75-90% confidence
-                document.getElementById('age-value').textContent = `${age} ± 3`;
-                document.getElementById('age-conf').style.width = ageConfidence + '%';
-                document.getElementById('age-conf-text').textContent = `Conf: ${Math.round(ageConfidence)}%`;
+                document.getElementById('age-value').textContent = `${age}`;
+                document.getElementById('age-conf').style.width = '0%';
+                document.getElementById('age-conf-text').textContent = 'No estimate';
                 
                 // Update gender with confidence
                 const gender = detections.gender.charAt(0).toUpperCase() + detections.gender.slice(1);
@@ -1860,11 +1859,11 @@ class FivelidzAnalyzerFull {
                 
                 // Update mobile demographics
                 this.updateMobileDemographics(
-                    `${age} ± 3`,
+                    `${age}`,
                     gender,
                     maxExpression.charAt(0).toUpperCase() + maxExpression.slice(1),
                     ethnicityLabel,
-                    Math.round(ageConfidence),
+                    null,
                     genderConfidence,
                     expressionConfidence,
                     ethnicityConfidence
@@ -2049,10 +2048,7 @@ class FivelidzAnalyzerFull {
                 confidence = 40 + scoreDiff;
                 bestMatch = 'Mixed/Other'; // Low confidence suggests mixed heritage
             }
-            
-            // Add some variance for realism
-            confidence = Math.min(95, confidence + (Math.random() * 10 - 5));
-            
+
             // Prepare comprehensive result
             const result = {
                 label: bestMatch,
@@ -2478,13 +2474,13 @@ class FivelidzAnalyzerFull {
         document.getElementById('expression-conf').style.width = '0%';
         document.getElementById('ethnicity-conf').style.width = '0%';
         
-        document.getElementById('age-conf-text').textContent = 'Conf: 0%';
+        document.getElementById('age-conf-text').textContent = 'No estimate';
         document.getElementById('gender-conf-text').textContent = 'Conf: 0%';
         document.getElementById('expression-conf-text').textContent = 'Conf: 0%';
         document.getElementById('ethnicity-conf-text').textContent = 'Conf: 0%';
         
         // Clear mobile demographics
-        this.updateMobileDemographics('-', '-', '-', '-', 0, 0, 0, 0);
+        this.updateMobileDemographics('-', '-', '-', '-', null, 0, 0, 0);
     }
     
     updateMobileDemographics(age, gender, expression, ethnicity, ageConf, genderConf, expConf, ethConf) {
@@ -2505,7 +2501,7 @@ class FivelidzAnalyzerFull {
         const mobileExpConf = document.querySelector('.mobile-expression-conf-text');
         const mobileEthConf = document.querySelector('.mobile-ethnicity-conf-text');
         
-        if (mobileAgeConf) mobileAgeConf.textContent = `Conf: ${ageConf}%`;
+        if (mobileAgeConf) mobileAgeConf.textContent = ageConf === null ? 'No estimate' : `Conf: ${ageConf}%`;
         if (mobileGenderConf) mobileGenderConf.textContent = `Conf: ${genderConf}%`;
         if (mobileExpConf) mobileExpConf.textContent = `Conf: ${expConf}%`;
         if (mobileEthConf) mobileEthConf.textContent = `Conf: ${ethConf}%`;
