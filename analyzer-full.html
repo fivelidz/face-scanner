@@ -3,15 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fivelidz Biomarker Analyzer - Full Debug</title>
+    <title>Webcam Face Analyzer — Qalarc</title>
+    <meta name="description" content="Face analysis in the browser: gaze direction, blink rate, age, gender and expression from a webcam, with an experimental heart-rate readout.">
     
     <!-- Material Icons -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     
     <!-- MediaPipe Face Detection -->
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4/face_mesh.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js" crossorigin="anonymous"></script>
     
     <!-- Face-API.js for demographics -->
     <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.min.js"></script>
@@ -1165,7 +1166,7 @@
                     </li>
                     <li style="margin-bottom: 8px; font-size: 13px;">
                         <span class="material-icons" style="color: #00ff88; vertical-align: middle; font-size: 16px;">check_circle</span>
-                        <strong>Demographics:</strong> Age, gender, emotion, ethnicity estimates
+                        <strong>Face analysis:</strong> age, gender and expression estimates, gaze direction and blink rate
                     </li>
                 </ul>
                 
@@ -1210,7 +1211,7 @@
         <header class="header">
             <div class="logo">
                 <span style="font-size: 32px;">🧬</span>
-                <h1>Fivelidz Biomarker Analyzer</h1>
+                <h1>Fivelidz Face Analyzer</h1>
             </div>
             
             <!-- Mobile redirect notice -->
@@ -1329,7 +1330,8 @@
         
         <!-- Column 2: Biomarkers -->
         <div class="biomarkers">
-            <div class="panel-title">Vital Signs</div>
+            <div class="panel-title">Vital Signs <span style="font-weight: 400; opacity: 0.75">(experimental)</span></div>
+            <div style="font-size: 11px; line-height: 1.5; opacity: 0.8; margin: -4px 0 14px">Camera heart-rate and HRV readouts are a signal-processing demo. They are not accurate enough to rely on.</div>
             
             <div class="metric-box">
                 <div class="metric-header">
@@ -1508,12 +1510,12 @@
                 
                 <!-- Demographics Panel -->
                 <div class="detection-panel">
-                    <div class="panel-title">Demographics</div>
+                    <div class="panel-title">Face analysis</div>
                     <div class="detection-grid">
                         <div class="detection-item">
                             <span class="detection-label">Age</span>
                             <span class="detection-value" id="age-value">-</span>
-                            <span class="confidence-text" id="age-conf-text" style="font-size: 11px; color: #888;">Conf: 0%</span>
+                            <span class="confidence-text" id="age-conf-text" style="font-size: 11px; color: #888;">No estimate</span>
                             <div class="confidence-bar">
                                 <div class="confidence-fill" id="age-conf" style="width: 0%"></div>
                             </div>
@@ -1718,5 +1720,14 @@
             }
         });
     </script>
+<script>
+// The ethnicity card was a rule-of-thumb on landmark geometry, not a model, and is not shown.
+(function () {
+    var value = document.getElementById('ethnicity-value');
+    if (value && value.closest) { var card = value.closest('.detection-item'); if (card) card.style.display = 'none'; }
+    var mobile = document.querySelector('.mobile-ethnicity-value');
+    if (mobile && mobile.closest) { var row = mobile.closest('.mobile-demo-item, .mobile-metric, div'); if (row) row.style.display = 'none'; }
+})();
+</script>
 </body>
 </html><!-- Last updated: Fri 22 Aug 2025 09:32:47 AEST -->

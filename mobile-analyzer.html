@@ -439,7 +439,8 @@
             
             <!-- Vital Signs Panel -->
             <div class="panel">
-                <div class="panel-title">Vital Signs</div>
+                <div class="panel-title">Vital Signs <span style="font-weight: 400; opacity: 0.75">(experimental)</span></div>
+                <div style="font-size: 10px; line-height: 1.5; opacity: 0.8; margin: -4px 0 10px">Camera heart-rate, HRV and breathing readouts are a signal-processing demo. They are not accurate enough to rely on.</div>
                 <div class="metric-card">
                     <div class="metric-label">Heart Rate</div>
                     <div>
@@ -471,7 +472,7 @@
             
             <!-- Demographics Panel -->
             <div class="panel">
-                <div class="panel-title">Demographics</div>
+                <div class="panel-title">Face analysis</div>
                 <div class="detection-grid">
                     <div class="detection-item">
                         <div class="detection-label">Age</div>
@@ -484,10 +485,6 @@
                     <div class="detection-item">
                         <div class="detection-label">Expression</div>
                         <div class="detection-value" id="expression-value">--</div>
-                    </div>
-                    <div class="detection-item">
-                        <div class="detection-label">Ethnicity</div>
-                        <div class="detection-value" id="ethnicity-value">--</div>
                     </div>
                 </div>
                 <div id="skin-tone-info" style="font-size: 10px; margin-top: 10px; color: #888; padding: 0 10px;"></div>
@@ -525,8 +522,8 @@
     </div>
     
     <!-- Load Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js"></script>
     <script src="https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="mobile-analyzer.js"></script>

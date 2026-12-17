@@ -3,6 +3,10 @@
  * All data visible, proper face tracking alignment, no JSON download
  */
 
+// Spread of the green-channel signal (0 to 255 units) below which a window is a frozen frame: a still image
+// measured 0.02 in a browser test, a live webcam recording about 2.
+const MIN_SIGNAL_VARIATION = 0.1;
+
 class FivelidzAnalyzerFull {
     constructor() {
         // Core components
@@ -316,7 +320,7 @@ class FivelidzAnalyzerFull {
     initializeMediaPipe() {
         this.faceMesh = new FaceMesh({
             locateFile: (file) => {
-                return `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4/${file}`;
+                return `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/${file}`;
             }
         });
         
@@ -1153,6 +1157,16 @@ class FivelidzAnalyzerFull {
         // Signal quality first: the confidence shown with each reading is taken from it
         this.calculateSignalQuality(filtered);
 
+        // A frozen frame has nothing to read: the variation left is compression noise, and a pulse number
+        // made from it would be invented (a still photo scored 50%, because half of the quality score is
+        // how still the face is). Show nothing until the feed is live.
+        if (this.signalVariation(detrended) < MIN_SIGNAL_VARIATION) {
+            this.signalQuality = 0;
+            this.updateMetrics(0, 0, 0, '--');
+            this.updateCharts(filtered);
+            return;
+        }
+
         // Update displays
         this.updateMetrics(hr, hrv, rr, stress);
 
@@ -1356,6 +1370,14 @@ class FivelidzAnalyzerFull {
         return 'High';
     }
     
+    // Spread of the green-channel signal over a window, in 0 to 255 units (see MIN_SIGNAL_VARIATION).
+    signalVariation(signal) {
+        const n = signal.length;
+        if (!n) return 0;
+        const mean = signal.reduce((a, b) => a + b, 0) / n;
+        return Math.sqrt(signal.reduce((sum, v) => sum + (v - mean) ** 2, 0) / n);
+    }
+
     calculateSignalQuality(signal) {
         // Calculate SNR
         const mean = signal.reduce((a, b) => a + b) / signal.length;

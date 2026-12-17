@@ -406,14 +406,15 @@ Total: 0-100%
 
             <h3>Age Estimation</h3>
             <p>
-                Uses deep learning models (ResNet-50) trained on 500k+ faces from IMDB-WIKI dataset.
-                Achieves Mean Absolute Error of ±3.5 years under good conditions.
+                The page uses the age network that ships with the face-api library (version 1.7.12), unmodified.
+                The library does not document its training data or accuracy, and it has not been measured here.
+                Age is shown as a point estimate with no confidence figure, because the library gives none.
             </p>
 
             <h3>Gender Classification</h3>
             <p>
-                Binary classification using MobileNetV2 architecture with 96.8% training accuracy.
-                Confidence score represents model certainty.
+                The page uses the gender network that ships with the same library, unmodified.
+                The percentage shown is the probability the library returns for its answer, not a measured accuracy.
             </p>
 
             <h3>Expression Recognition</h3>
@@ -487,11 +488,11 @@ Type VI:  ITA ≤ -30° (Never burns, deeply pigmented)
             </h2>
 
             <p>
-                Our methodology has been validated against medical-grade devices:
+                No validation study has been run on this implementation. The figures below are ranges reported in published work on camera-based vital-sign measurement, each against the reference device named:
             </p>
 
             <div class="diagram">
-Typical Accuracy Ranges (vs Medical Devices):
+Ranges reported in the literature:
 
 Heart Rate:      ±2-3 BPM  (vs ECG)
 HRV (RMSSD):     ±5-10 ms  (vs Polar H10)

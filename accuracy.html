@@ -309,34 +309,6 @@
                         <td class="poor">±5 BPM</td>
                         <td>±1 BPM</td>
                     </tr>
-                    <tr>
-                        <td><strong>Age Estimation</strong></td>
-                        <td class="good">±3 years</td>
-                        <td class="medium">±5 years</td>
-                        <td class="poor">±10 years</td>
-                        <td>N/A</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Gender Detection</strong></td>
-                        <td class="good">95%+</td>
-                        <td class="medium">85-95%</td>
-                        <td class="poor"><85%</td>
-                        <td>N/A</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Expression</strong></td>
-                        <td class="good">85%+</td>
-                        <td class="medium">70-85%</td>
-                        <td class="poor"><70%</td>
-                        <td>N/A</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Ethnicity</strong></td>
-                        <td class="medium">60-75%</td>
-                        <td class="poor">45-60%</td>
-                        <td class="poor"><45%</td>
-                        <td>N/A</td>
-                    </tr>
                 </tbody>
             </table>
         </div>
@@ -353,7 +325,7 @@
                     <div class="confidence-meter">
                         <div class="confidence-fill" style="width: 92%"></div>
                     </div>
-                    <p>High accuracy, medical-grade approximation. Results are highly reliable for wellness monitoring.</p>
+                    <p>Strong signal. The reading is the best this method gives, and it is still an estimate: no validation study has been run on this code.</p>
                 </div>
                 
                 <div class="factor-card">
@@ -361,7 +333,7 @@
                     <div class="confidence-meter">
                         <div class="confidence-fill" style="width: 77%"></div>
                     </div>
-                    <p>Acceptable accuracy for most wellness applications. Minor variations expected.</p>
+                    <p>Usable signal. Read it as an indication and expect variation.</p>
                 </div>
                 
                 <div class="factor-card">
@@ -369,7 +341,7 @@
                     <div class="confidence-meter">
                         <div class="confidence-fill" style="width: 60%"></div>
                     </div>
-                    <p>Moderate accuracy. Use for trends rather than absolute values. Improve conditions if possible.</p>
+                    <p>Weak signal. Look at trends, not the absolute value, and improve conditions if possible.</p>
                 </div>
                 
                 <div class="factor-card">
@@ -465,8 +437,8 @@
             
             <div class="factor-grid">
                 <div class="factor-card">
-                    <h3>Age Estimation (±3 years)</h3>
-                    <p>The ±3 years range represents the typical margin of error. Factors affecting age estimation:</p>
+                    <h3>Age Estimation</h3>
+                    <p>The age figure comes from the stock network of the face-api library, unmodified. It has not been measured here, so no margin of error is quoted. Factors that move it:</p>
                     <ul style="margin-top: 15px; padding-left: 20px;">
                         <li>Lighting can add/subtract perceived years</li>
                         <li>Expressions affect wrinkle visibility</li>
@@ -475,22 +447,6 @@
                     </ul>
                 </div>
                 
-                <div class="factor-card">
-                    <h3>Ethnicity Classification</h3>
-                    <p>Our system recognizes broad geographic ancestry patterns:</p>
-                    <ul style="margin-top: 15px; padding-left: 20px;">
-                        <li><strong>East Asian</strong> - China, Japan, Korea, etc.</li>
-                        <li><strong>European</strong> - Western & Eastern Europe</li>
-                        <li><strong>African</strong> - Sub-Saharan Africa</li>
-                        <li><strong>South Asian</strong> - India, Pakistan, Bangladesh</li>
-                        <li><strong>Middle Eastern</strong> - Arab, Persian regions</li>
-                        <li><strong>Latin American</strong> - Central & South America</li>
-                        <li><strong>Mixed/Other</strong> - Multi-ethnic or unclear</li>
-                    </ul>
-                    <p style="margin-top: 15px; color: #ffaa00;">
-                        ⚠️ Note: Human diversity is complex. These are statistical approximations only.
-                    </p>
-                </div>
             </div>
         </div>
         
@@ -579,7 +535,6 @@
                 <li>Cannot detect all health conditions</li>
                 <li>Results may vary between individuals</li>
                 <li>Skin tone can affect green channel absorption</li>
-                <li>Ethnicity detection is approximate and should not be used for identification</li>
                 <li>Age estimation has inherent biases based on training data</li>
                 <li>Expression detection may be culturally influenced</li>
                 <li>Accuracy decreases with poor environmental conditions</li>

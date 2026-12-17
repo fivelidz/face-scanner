@@ -1,6 +1,8 @@
 # Face Scanner
 
-**Camera-based biomarker analyzer** — estimates **heart rate, HRV and stress indicators** from an ordinary webcam via **remote photoplethysmography (rPPG)**. 100% client-side: no backend, no uploads, no analytics — every video frame stays in your browser.
+**Face scanner** — in-browser **face analysis** (age, gender and expression, eye tracking, blink rate) from an ordinary webcam, plus an **experimental** heart-rate, HRV and stress pipeline built on remote photoplethysmography (rPPG). 100% client-side: no backend, no uploads, no analytics — every video frame stays in your browser.
+
+**What works, and what does not.** The face analysis is the solid part. Heart rate, HRV and stress are not accurate enough to rely on, and no validation study has been run on this code: read them as a demo of the signal pipeline, which is documented in full below.
 
 <p align="center"><i>webcam → face landmarks → skin-signal extraction → bandpass filter → FFT → BPM + HRV + confidence score</i></p>
 

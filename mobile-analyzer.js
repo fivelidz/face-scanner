@@ -1,5 +1,8 @@
 // Mobile-specific version of the biomarker analyzer
 // Pulls in all working elements from main analyzer-full.js
+// Spread of the green-channel signal (0 to 255 units) below which a window is a frozen frame: a still image
+// measured 0.02 in a browser test, a live webcam recording about 2.
+const MIN_SIGNAL_VARIATION = 0.1;
 
 class MobileBiomarkerAnalyzer {
     constructor() {
@@ -69,7 +72,7 @@ class MobileBiomarkerAnalyzer {
         
         // Setup MediaPipe Face Mesh
         this.faceMesh = new FaceMesh({
-            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/${file}`
         });
         
         this.faceMesh.setOptions({
@@ -102,13 +105,12 @@ class MobileBiomarkerAnalyzer {
     }
     
     async loadFaceAPIModels() {
-        const MODEL_URL = 'https://justadudewhohacks.github.io/face-api.js/models';
+        const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
         
         await Promise.all([
             faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
             faceapi.nets.ageGenderNet.loadFromUri(MODEL_URL),
-            faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL),
-            faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+            faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
         ]);
     }
     
@@ -602,9 +604,13 @@ class MobileBiomarkerAnalyzer {
         
         // Calculate stress level
         const stress = this.calculateStress(hrv);
+
+        // A frozen frame has nothing to read: the variation left is compression noise, and a pulse number
+        // made from it would be invented. Show nothing until the feed is live.
+        const readable = this.signalVariation(detrended) >= MIN_SIGNAL_VARIATION;
         
         // Update UI
-        this.updateMetrics(hr, hrv, rr, stress);
+        this.updateMetrics(readable ? hr : 0, readable ? hrv : 0, readable ? rr : 0, readable ? stress : '');
         
         // Update charts
         this.updateCharts(filtered);
@@ -641,6 +647,14 @@ class MobileBiomarkerAnalyzer {
         return filtered;
     }
     
+    // Spread of the green-channel signal over a window, in 0 to 255 units (see MIN_SIGNAL_VARIATION).
+    signalVariation(signal) {
+        const n = signal.length;
+        if (!n) return 0;
+        const mean = signal.reduce((a, b) => a + b, 0) / n;
+        return Math.sqrt(signal.reduce((sum, v) => sum + (v - mean) ** 2, 0) / n);
+    }
+
     calculateHeartRate(signal) {
         const fft = this.computeFFT(signal);
         const freqs = this.getFrequencies(signal.length);
@@ -806,8 +820,6 @@ class MobileBiomarkerAnalyzer {
             document.getElementById('expression-value').textContent = 
                 topExpression[0].charAt(0).toUpperCase() + topExpression[0].slice(1);
             
-            // Simplified ethnicity (placeholder)
-            document.getElementById('ethnicity-value').textContent = 'Analyzing...';
             
             // Analyze skin tone
             this.analyzeSkinTone();
